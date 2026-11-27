@@ -1,0 +1,167 @@
+<!-- rm_month_report_v1: the daily report's particulars for a month. Printed from a closing, it covers the month
+     of that closing's SHIFT (the day it opened: a shift closed after midnight belongs to the day before) from the 1st
+     to that day: printed from the month's last closing, the whole month. -->
+<style>
+@page { size: A4 portrait; margin: 12mm 12mm 14mm 12mm }
+.print-format { max-width: 186mm !important; padding: 0 !important; margin: 0 auto !important; font-size: 9.5pt;
+  line-height: 1.3; color: #000; font-family: "Segoe UI", Roboto, Arial, sans-serif; font-variant-numeric: tabular-nums }
+.print-format .letter-head, .letter-head, #header-html, #footer-html { display: none !important }
+.mr table { width: 100% !important; border-collapse: collapse; margin: 0 0 2mm }
+.mr td, .mr th { padding: .8mm 1.5mm !important; border: 0 !important; border-bottom: .3px solid #d0d0d0 !important;
+  text-align: left; vertical-align: top; font-size: 9pt; font-weight: 400 }
+.mr th { font-weight: 700; border-bottom: 1px solid #000 !important; font-size: 8pt; text-transform: uppercase; letter-spacing: .3px }
+.mr .r { text-align: right !important; white-space: nowrap }
+.mr .tot td { font-weight: 700; border-top: 1px solid #000 !important; border-bottom: 0 !important }
+.mr h1 { font-size: 17pt; margin: 0; font-weight: 700 }
+.mr .sub { color: #444; font-size: 10pt; margin: .5mm 0 3mm }
+.mr h2 { font-size: 10.5pt; margin: 5mm 0 1.5mm; text-transform: uppercase; letter-spacing: .4px; font-weight: 700;
+  border-bottom: 1.5px solid #000; padding-bottom: .8mm }
+.mr .kpi td { border: 0 !important; padding: 1.5mm 1.5mm !important; width: 16.6% }
+.mr .kpi .v { font-size: 13pt; font-weight: 700; display: block }
+.mr .kpi .l { font-size: 7.5pt; color: #555; text-transform: uppercase; letter-spacing: .3px; display: block }
+.mr .two { display: table; width: 100%; table-layout: fixed }
+.mr .two > div { display: table-cell; vertical-align: top; width: 50%; padding-right: 3mm }
+.mr .two > div + div { padding-right: 0; padding-left: 3mm }
+.mr .neg { color: #b00000 } .mr .pos { color: #00660a }
+.mr .note { font-size: 8pt; color: #555 }
+.mr tr { page-break-inside: avoid }
+</style>
+{%- macro m(v) -%}{{ frappe.utils.fmt_money(v or 0, 2) }}{%- endmacro -%}
+{%- macro m0(v) -%}{{ frappe.utils.fmt_money(v or 0, 0) }}{%- endmacro -%}
+{%- macro q(v) -%}{{ (v or 0) | int if (v or 0) == ((v or 0) | int) else "%.2f" | format(v) }}{%- endmacro -%}
+{%- macro pc(a, b) -%}{{ ("%.1f%%" | format(100.0 * (a or 0) / b)) if b else "" }}{%- endmacro -%}
+<div class="mr">
+  {%- set _d2 = frappe.utils.getdate(doc.period_start_date) -%}
+  {%- set _d1 = frappe.utils.get_first_day(_d2) -%}
+  {%- set _full = _d2 == frappe.utils.get_last_day(_d2) -%}
+  {%- set _pct = (frappe.db.get_value("Restaurant Settings", "Restaurant Settings", "rm_waiter_commission_pct") or 0) | float -%}
+  {%- set _a = {"co": doc.company, "d1": _d1, "d2": _d2} -%}
+  {#- the month's closings: each is one trading day -#}
+  {%- set _cl = frappe.db.sql("select name, date(period_start_date) as day, period_end_date, grand_total, total_quantity from `tabPOS Closing Entry` where docstatus = 1 and company = %(co)s and date(period_start_date) between %(d1)s and %(d2)s order by period_start_date", _a, as_dict=1) -%}
+  {#- money out of the tills: from the 1st to the end of the month's last shift, after midnight or not -#}
+  {%- set _ = _a.update({"t1": frappe.utils.get_datetime(_d1), "t2": ([frappe.utils.get_datetime(frappe.utils.add_days(_d2, 1))] + (_cl | map(attribute="period_end_date") | list)) | max}) -%}
+  {%- set _q = {"cl": (_cl | map(attribute="name") | list) or ["-"]} -%}
+  {%- set _bills = "select r.parent as cl, p.name, p.waiter, p.grand_total from `tabPOS Invoice Reference` r join `tabPOS Invoice` p on p.name = r.pos_invoice where r.parenttype = 'POS Closing Entry' and r.parent in %(cl)s union all select r.parent, s.name, null, s.grand_total from `tabSales Invoice Reference` r join `tabSales Invoice` s on s.name = r.sales_invoice where r.parenttype = 'POS Closing Entry' and r.parent in %(cl)s" -%}
+  {%- set _lines = "select i.item_group, i.item_code, i.item_name, i.qty, i.amount from `tabPOS Invoice Item` i join `tabPOS Invoice Reference` r on r.pos_invoice = i.parent and r.parenttype = 'POS Closing Entry' where i.parenttype = 'POS Invoice' and r.parent in %(cl)s union all select i.item_group, i.item_code, i.item_name, i.qty, i.amount from `tabSales Invoice Item` i join `tabSales Invoice Reference` r on r.sales_invoice = i.parent and r.parenttype = 'POS Closing Entry' where i.parenttype = 'Sales Invoice' and r.parent in %(cl)s" -%}
+  {%- set _checks = frappe.db.sql("select cl, count(*) as n from (" ~ _bills ~ ") t group by cl", _q, as_dict=1) -%}
+  {%- set _groups = frappe.db.sql("select coalesce(nullif(item_group,''),'Other') as grp, sum(qty) as qty, sum(amount) as amt from (" ~ _lines ~ ") t group by grp order by amt desc", _q, as_dict=1) -%}
+  {%- set _items = frappe.db.sql("select coalesce(nullif(max(item_name),''), item_code) as item, sum(qty) as qty, sum(amount) as amt from (" ~ _lines ~ ") t group by item_code order by amt desc, qty desc", _q, as_dict=1) -%}
+  {%- set _waiters = frappe.db.sql("select coalesce(nullif(w.waiter_name,''), nullif(t.waiter,''), '(no waiter)') as waiter, count(*) as n, sum(t.grand_total) as amt from (" ~ _bills ~ ") t left join `tabRestaurant Waiter` w on w.name = t.waiter group by 1 order by amt desc", _q, as_dict=1) -%}
+  {%- set _ptx = frappe.db.sql("select y.mode_of_payment as mode, count(*) as n from `tabSales Invoice Payment` y join (" ~ _bills ~ ") t on t.name = y.parent where y.amount != 0 group by y.mode_of_payment", _q, as_dict=1) -%}
+  {#- each till's sales per day, as the daily report works them out: expected - opening + what came out of it -#}
+  {%- set _det = frappe.db.sql("select parent, mode_of_payment as mode, ifnull(opening_amount,0) as opening, ifnull(expected_amount,0) as expected, ifnull(closing_amount,0) as closing, ifnull(rm_withdrawn,0) as wd, ifnull(rm_spent,0) as sp from `tabPOS Closing Entry Detail` where parent in %(cl)s", _q, as_dict=1) -%}
+  {%- set _modes = [] -%}{%- set _cell = {} -%}{%- set _mtot = {} -%}{%- set _counted = {} -%}{%- set _cash = {} -%}
+  {%- for r in _det -%}
+    {%- set _s = r.expected - r.opening + r.wd + r.sp -%}
+    {%- if r.mode not in _modes -%}
+      {%- set _ = _modes.append(r.mode) -%}
+      {%- set _ = _cash.update({r.mode: frappe.db.get_value("Mode of Payment", r.mode, "type") == "Cash"}) -%}
+    {%- endif -%}
+    {%- set _ = _cell.update({r.parent ~ "|" ~ r.mode: _s}) -%}
+    {%- set _ = _mtot.update({r.mode: (_mtot.get(r.mode) or 0) + _s}) -%}
+    {%- if not _cash[r.mode] -%}{%- set _ = _counted.update({r.parent ~ "|" ~ r.mode: r.closing - r.expected}) -%}{%- endif -%}
+  {%- endfor -%}
+  {%- set _shown = [] -%}{%- for md in _modes -%}{%- if (_mtot[md] | round(2)) != 0 -%}{%- set _ = _shown.append(md) -%}{%- endif -%}{%- endfor -%}
+  {#- the short/excess column follows the till counted at each close: the busiest one that is not cash -#}
+  {%- set _cm = namespace(mode=none, amt=0) -%}
+  {%- for md in _shown if not _cash[md] and _mtot[md] > _cm.amt -%}{%- set _cm.mode = md -%}{%- set _cm.amt = _mtot[md] -%}{%- endfor -%}
+  {%- set _cmode = _cm.mode -%}
+  {%- set _wds = frappe.db.sql("select mode_of_payment as mode, count(*) as n, sum(amount + ifnull(transaction_cost, 0)) as amt from `tabTill Withdrawal` where docstatus = 1 and company = %(co)s and withdrawn_at >= %(t1)s and withdrawn_at <= %(t2)s group by mode_of_payment", _a, as_dict=1) -%}
+  {%- set _pus = frappe.db.sql("select mode_of_payment as mode, count(*) as n, sum(grand_total) as amt from `tabPurchase Invoice` where docstatus = 1 and rm_till_purchase = 1 and company = %(co)s and creation >= %(t1)s and creation <= %(t2)s group by mode_of_payment", _a, as_dict=1) -%}
+  {%- set _sales = _cl | sum(attribute="grand_total") -%}
+  {%- set _nchk = _checks | sum(attribute="n") -%}
+  {%- set _gtot = _groups | sum(attribute="amt") -%}
+  {%- set _gqty = _groups | sum(attribute="qty") -%}
+  {%- set _days = _cl | length -%}
+
+  <h1>{{ doc.company or "" }} &middot; Monthly Report</h1>
+  <div class="sub">{{ frappe.utils.format_date(_d1, "MMMM yyyy") }} &middot;
+    {{ frappe.utils.format_date(_d1, "d MMM") }}&ndash;{{ frappe.utils.format_date(_d2, "d MMM yyyy") }}{% if not _full %} &middot; <b>month to date</b>{% endif %}</div>
+
+  <table class="kpi"><tr>
+    <td><span class="v">{{ m0(_sales) }}</span><span class="l">Total sales</span></td>
+    <td><span class="v">{{ _nchk }}</span><span class="l">Checks paid</span></td>
+    <td><span class="v">{{ q(_cl | sum(attribute="total_quantity")) }}</span><span class="l">Items sold</span></td>
+    <td><span class="v">{{ _days }}</span><span class="l">Days traded</span></td>
+    <td><span class="v">{{ m0(_sales / _days if _days else 0) }}</span><span class="l">Average a day</span></td>
+    <td><span class="v">{{ m0(_sales / _nchk if _nchk else 0) }}</span><span class="l">Average check</span></td>
+  </tr></table>
+
+  <div class="two"><div>
+  <h2>Payments</h2>
+  <table>
+    <tr><th>Mode</th><th class="r">Txns</th><th class="r">Amount</th><th class="r">Share</th></tr>
+    {%- set _ptot = namespace(v=0) -%}
+    {%- for md in _shown %}{%- set _ptot.v = _ptot.v + _mtot[md] -%}{%- endfor %}
+    {%- for md in _shown %}
+    <tr><td>{{ md }}</td><td class="r">{{ (_ptx | selectattr("mode", "equalto", md) | map(attribute="n") | first) or 0 }}</td><td class="r">{{ m(_mtot[md]) }}</td><td class="r">{{ pc(_mtot[md], _ptot.v) }}</td></tr>
+    {%- endfor %}
+    <tr class="tot"><td>Total</td><td class="r">{{ _ptx | sum(attribute="n") }}</td><td class="r">{{ m(_ptot.v) }}</td><td></td></tr>
+  </table>
+  </div><div>
+  <h2>Out of the tills</h2>
+  <table>
+    <tr><th>What</th><th>Till</th><th class="r">Count</th><th class="r">Amount</th></tr>
+    {%- for w in _wds %}<tr><td>Withdrawals</td><td>{{ w.mode }}</td><td class="r">{{ w.n }}</td><td class="r">{{ m(w.amt) }}</td></tr>{%- endfor %}
+    {%- for p in _pus %}<tr><td>Kitchen purchases</td><td>{{ p.mode or "-" }}</td><td class="r">{{ p.n }}</td><td class="r">{{ m(p.amt) }}</td></tr>{%- endfor %}
+    {%- if not _wds and not _pus %}<tr><td colspan="4" class="note">No withdrawals or till purchases recorded this month.</td></tr>{%- endif %}
+  </table>
+  </div></div>
+
+  <h2>Day by day</h2>
+  <table>
+    <tr><th>Date</th><th class="r">Checks</th><th class="r">Sales</th>
+      {%- for md in _shown %}<th class="r">{{ md }}</th>{%- endfor %}
+      {%- if _cmode %}<th class="r">{{ _cmode }} short / excess</th>{%- endif %}</tr>
+    {%- set _dt = namespace(diff=0) -%}
+    {%- for c in _cl %}
+    {%- set _df = _counted.get(c.name ~ "|" ~ _cmode) if _cmode else none -%}
+    {%- if _df is not none %}{%- set _dt.diff = _dt.diff + _df -%}{%- endif %}
+    <tr><td>{{ frappe.utils.format_date(c.day, "EEE d MMM") }}</td>
+      <td class="r">{{ (_checks | selectattr("cl", "equalto", c.name) | map(attribute="n") | first) or 0 }}</td>
+      <td class="r">{{ m(c.grand_total) }}</td>
+      {%- for md in _shown %}<td class="r">{{ m(_cell.get(c.name ~ "|" ~ md)) }}</td>{%- endfor %}
+      {%- if _cmode %}<td class="r {{ 'neg' if (_df or 0) < 0 else ('pos' if (_df or 0) > 0 else '') }}">{{ m(_df) if _df is not none else "" }}</td>{%- endif %}</tr>
+    {%- endfor %}
+    <tr class="tot"><td>{{ _days }} days</td><td class="r">{{ _nchk }}</td><td class="r">{{ m(_sales) }}</td>
+      {%- for md in _shown %}<td class="r">{{ m(_mtot[md]) }}</td>{%- endfor %}
+      {%- if _cmode %}<td class="r {{ 'neg' if _dt.diff < 0 else ('pos' if _dt.diff > 0 else '') }}">{{ m(_dt.diff) }}</td>{%- endif %}</tr>
+  </table>
+  {%- if _cmode %}<div class="note">{{ _cmode }} short / excess = the balance typed at each close minus what the till should hold, after the withdrawals and purchases recorded. Money taken out without a recorded withdrawal shows here as short.</div>{%- endif %}
+
+  <h2>Sales per waiter</h2>
+  <table>
+    <tr><th>Waiter</th><th class="r">Checks</th><th class="r">Sales</th><th class="r">Share</th>{% if _pct %}<th class="r">Commission {{ "%g" | format(_pct) }}%</th>{% endif %}</tr>
+    {%- set _wtot = _waiters | sum(attribute="amt") %}
+    {%- for w in _waiters %}
+    <tr><td>{{ w.waiter }}</td><td class="r">{{ w.n }}</td><td class="r">{{ m(w.amt) }}</td><td class="r">{{ pc(w.amt, _wtot) }}</td>{% if _pct %}<td class="r">{{ m((w.amt or 0) * _pct / 100) }}</td>{% endif %}</tr>
+    {%- endfor %}
+    <tr class="tot"><td>Total</td><td class="r">{{ _waiters | sum(attribute="n") }}</td><td class="r">{{ m(_wtot) }}</td><td></td>{% if _pct %}<td class="r">{{ m(_wtot * _pct / 100) }}</td>{% endif %}</tr>
+  </table>
+
+  <div class="two"><div>
+  <h2>Group sales by amount</h2>
+  <table>
+    <tr><th>Group</th><th class="r">Share</th><th class="r">Amount</th></tr>
+    {%- for g in _groups %}<tr><td>{{ g.grp }}</td><td class="r">{{ pc(g.amt, _gtot) }}</td><td class="r">{{ m(g.amt) }}</td></tr>{%- endfor %}
+    <tr class="tot"><td>Total</td><td></td><td class="r">{{ m(_gtot) }}</td></tr>
+    {%- set _adj = ((_sales or 0) - (_gtot or 0)) | round(2) %}
+    {%- if _adj %}<tr><td colspan="2" class="note">Discounts / rounding</td><td class="r note">{{ m(_adj) }}</td></tr>{%- endif %}
+  </table>
+  </div><div>
+  <h2>Group sales by quantity</h2>
+  <table>
+    <tr><th>Group</th><th class="r">Share</th><th class="r">Qty</th></tr>
+    {%- for g in _groups | sort(attribute="qty", reverse=True) %}<tr><td>{{ g.grp }}</td><td class="r">{{ pc(g.qty, _gqty) }}</td><td class="r">{{ q(g.qty) }}</td></tr>{%- endfor %}
+    <tr class="tot"><td>Total</td><td></td><td class="r">{{ q(_gqty) }}</td></tr>
+  </table>
+  </div></div>
+
+  <h2>Item sales</h2>
+  <table>
+    <tr><th>Item</th><th class="r">Qty</th><th class="r">Amount</th><th class="r">Share</th></tr>
+    {%- for i in _items %}<tr><td>{{ i.item }}</td><td class="r">{{ q(i.qty) }}</td><td class="r">{{ m(i.amt) }}</td><td class="r">{{ pc(i.amt, _gtot) }}</td></tr>{%- endfor %}
+    <tr class="tot"><td>{{ _items | length }} items</td><td class="r">{{ q(_gqty) }}</td><td class="r">{{ m(_gtot) }}</td><td></td></tr>
+  </table>
+  <div class="note">From {{ _days }} closing{{ "s" if _days != 1 else "" }}, {{ (_cl | first).name if _cl else "" }} to {{ (_cl | last).name if _cl else "" }}. Printed {{ frappe.utils.format_datetime(frappe.utils.now_datetime(), "dd/MM/yyyy HH:mm") }}.</div>
+</div>

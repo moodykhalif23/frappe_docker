@@ -86,6 +86,7 @@ PY
 # one house shift: erpnext bills against the newest open POS Opening Entry per profile,
 # so the stock per-user lookup stranded every waiter who did not open the shift
 COPY --chown=frappe:frappe restaurant/patches/house.py apps/restaurant_management/restaurant_management/house.py
+COPY --chown=frappe:frappe restaurant/patches/shipped apps/restaurant_management/restaurant_management/rm_shipped
 COPY restaurant/patches/house_shift_override.js /tmp/house_shift_override.js
 RUN { echo ';'; cat /tmp/house_shift_override.js; } >> apps/restaurant_management/restaurant_management/restaurant_management/page/restaurant_manage/restaurant_manage.js && node --check apps/restaurant_management/restaurant_management/restaurant_management/page/restaurant_manage/restaurant_manage.js \
  && python3 -c "import ast; ast.parse(open('apps/restaurant_management/restaurant_management/house.py').read())"

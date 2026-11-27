@@ -1,5 +1,7 @@
 # Floor operations this fork adds on top of restaurant_management.
 
+import hashlib
+
 import frappe
 from frappe.utils import get_date_str, today
 
@@ -861,6 +863,59 @@ def _ensure_day_report_format():
 	}).insert(ignore_permissions=True)
 	return name
 
+
+SHIPPED_PRINT_FORMATS = (
+	("Etham Month Report", "POS Closing Entry", "etham_month_report.html"),
+	("Etham Sales Report", "Etham Sales Report", "etham_sales_report.html"),
+)
+SHIPPED_PRINT_FORMAT_PROPS = {
+	"print_format_type": "Jinja", "standard": "No", "custom_format": 1, "disabled": 0,
+	"module": "Restaurant Management", "pdf_generator": "wkhtmltopdf", "font_size": 14,
+	"margin_top": 15, "margin_bottom": 15, "margin_left": 15, "margin_right": 15, "page_number": "Hide",
+}
+
+
+def _shipped_asset(filename):
+	with open(frappe.get_app_path("restaurant_management", "rm_shipped", filename)) as f:
+		return f.read()
+
+
+def _content_hash(text):
+	return hashlib.sha1((text or "").encode("utf-8")).hexdigest()
+
+
+def _ensure_sales_report_doctype():
+	if frappe.db.exists("DocType", "Etham Sales Report"):
+		return
+	definition = frappe.parse_json(_shipped_asset("etham_sales_report.doctype.json"))
+	default_format = definition.pop("default_print_format", None)
+	frappe.get_doc(definition).insert(ignore_permissions=True)
+	if default_format:
+		frappe.db.set_value("DocType", "Etham Sales Report", "default_print_format", default_format,
+		                    update_modified=False)
+		frappe.clear_cache(doctype="Etham Sales Report")
+
+
+def ensure_shipped_print_formats():
+	edited_on_live = []
+	for name, doc_type, filename in SHIPPED_PRINT_FORMATS:
+		html = _shipped_asset(filename)
+		shipped_key = "rm_shipped_print_format::" + name
+		live = frappe.db.get_value("Print Format", name, "html")
+		if live is None:
+			frappe.get_doc(dict(SHIPPED_PRINT_FORMAT_PROPS, doctype="Print Format", name=name,
+			                    doc_type=doc_type, html=html)).insert(ignore_permissions=True)
+		elif _content_hash(live) != _content_hash(html):
+			if _content_hash(live) != frappe.db.get_default(shipped_key):
+				edited_on_live.append(name)
+				continue
+			frappe.db.set_value("Print Format", name, "html", html, update_modified=False)
+		frappe.db.set_default(shipped_key, _content_hash(html))
+	if edited_on_live:
+		print("ENSURE drift: edited on live, not overwritten - pull into restaurant/patches/shipped/: "
+		      + ", ".join(edited_on_live))
+	return edited_on_live
+
 # rm_status_labels: labels the floor reads, corrected in place. Only an exact
 # match is touched, so a label someone has deliberately reworded is left alone.
 _RM_STATUS_LABELS = {
@@ -1139,6 +1194,8 @@ def ensure_custom_fields():
 	_ensure_order_account_template()  # rm_order_account_sync
 	_ensure_bill_format()
 	_ensure_day_report_format()
+	_ensure_sales_report_doctype()
+	ensure_shipped_print_formats()
 	_ensure_default_print_formats()
 	try:
 		_ensure_till_withdrawal_accounts()  # rm_till_withdrawals

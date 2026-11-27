@@ -123,3 +123,8 @@ apps/restaurant_management/restaurant_management/public/restaurant/js/restaurant
 apps/restaurant_management/restaurant_management/public/restaurant/js/restaurant-room-class.js :: restaurant_management.house.room_blockers
 apps/restaurant_management/restaurant_management/house.py :: def delete_room(
 apps/restaurant_management/restaurant_management/house.py :: def room_blockers(
+
+apps/restaurant_management/restaurant_management/house.py :: def ensure_shipped_print_formats(
+apps/restaurant_management/restaurant_management/rm_shipped/etham_month_report.html :: Monthly Report
+apps/restaurant_management/restaurant_management/rm_shipped/etham_sales_report.html :: Sales Report
+apps/restaurant_management/restaurant_management/rm_shipped/etham_sales_report.doctype.json :: "Etham Sales Report"
