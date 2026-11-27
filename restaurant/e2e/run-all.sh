@@ -69,6 +69,7 @@ server_suite "a sale is voided, never deleted" void_not_delete_suite.py
 server_suite "the slips fit the 80mm roll" slip_fit_suite.py
 server_suite "a printed bill adds up" bill_total_suite.py
 server_suite "a room or table is deleted, or says why not" room_delete_suite.py
+server_suite "the month and sales reports ship from the repo" shipped_reports_suite.py
 browser_suite "floor, waiter, order, dispatch" flow.mjs
 browser_suite "the door" door.mjs
 browser_suite "seats, parties and the counter" seats.mjs

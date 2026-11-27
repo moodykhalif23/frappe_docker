@@ -229,6 +229,14 @@ what is shipped and what is deliberately not. Read it before touching anything.
   warehouse). `Restaurant Menu.on_update` (`menu_hook.py` → `house.menu_sells_without_stock`)
   switches joining dishes with no stock history to non-stock; `ensure_custom_fields()` sweeps at deploy.
 - **Menu item editor**: Menu Management screen has a "New Item" button and tapping a card's price pill opens an edit dialog (name, category, price, Veg/Non-Veg, photo). Backed by `restaurant_management.api.upsert_menu_item`/`get_menu_item` (appended via `restaurant/patches/api_append.py`); writes land on Item / Item Price / Restaurant Menu, so frappe stays the system of record.
+- **Month and sales reports**: *Etham Month Report* prints a closed day's whole month (it hangs on
+  POS Closing Entry), and the custom doctype *Etham Sales Report* prints any date range, for all
+  categories or one item group and its sub-groups. Both were made on live on 27 Nov 2026 and now
+  sit in `restaurant/patches/shipped/`. `house.ensure_shipped_print_formats()` creates them where
+  they are missing and rewrites a copy only if nobody touched it since the repo last wrote it; the
+  hash of what was written is kept as the default `rm_shipped_print_format::<name>`. A copy someone
+  changed on live is left as it is and the deploy log says `ENSURE drift:` with its name. Copy it
+  back into `shipped/` before the next deploy, or the repo and live keep different reports.
 
 ## Working on it
 
