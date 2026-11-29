@@ -63,14 +63,13 @@ class Notification(EmailNotification):
 			)
 
 	def send_an_email(self, doc, context):
-		super().send_an_email(doc, context)
 		numbers = whatsapp_numbers(self.get("rm_whatsapp_to"))
-		if not numbers:
-			return
-		try:
-			queue_whatsapp_copy(self, doc, context, numbers)
-		except Exception:
-			self.log_error("WhatsApp copy not queued")
+		if numbers:
+			try:
+				queue_whatsapp_copy(self, doc, context, numbers)
+			except Exception:
+				self.log_error("WhatsApp copy not queued")
+		super().send_an_email(doc, context)
 
 
 def whatsapp_numbers(value):
