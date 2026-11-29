@@ -128,3 +128,8 @@ apps/restaurant_management/restaurant_management/house.py :: def ensure_shipped_
 apps/restaurant_management/restaurant_management/rm_shipped/etham_month_report.html :: Monthly Report
 apps/restaurant_management/restaurant_management/rm_shipped/etham_sales_report.html :: Sales Report
 apps/restaurant_management/restaurant_management/rm_shipped/etham_sales_report.doctype.json :: "Etham Sales Report"
+
+apps/restaurant_management/restaurant_management/whatsapp.py :: class Notification(EmailNotification)
+apps/restaurant_management/restaurant_management/whatsapp.py :: def deliver(
+apps/restaurant_management/restaurant_management/hooks.py :: override_doctype_class["Notification"] = "restaurant_management.whatsapp.Notification"
+apps/restaurant_management/restaurant_management/house.py :: WHATSAPP_SETTINGS_FIELDS

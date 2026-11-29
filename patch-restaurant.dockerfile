@@ -568,10 +568,6 @@ RUN python3 /tmp/kitchen_stock.py \
  && grep -q 'restaurant_management.inventory.queue_consumption' apps/restaurant_management/restaurant_management/hooks.py \
  && grep -q 'window.RM_kitchen = {' apps/restaurant_management/restaurant_management/restaurant_management/page/restaurant_manage/restaurant_manage.js
 
-# a bill printed straight after a +/- carried the new line under the old total
-# (470 printed, 620 owed): the line was committed before the total was redone,
-# and the Account button did not wait for the tap to land. The template half
-# (rm_bill_total_from_lines) ships in order_account_80mm.html above.
 COPY restaurant/patches/bill_matches_lines.py /tmp/bill_matches_lines.py
 RUN python3 /tmp/bill_matches_lines.py \
  && python3 -c "import ast; ast.parse(open('apps/restaurant_management/restaurant_management/restaurant_management/doctype/table_order/table_order.py').read())" \
@@ -582,6 +578,14 @@ RUN python3 /tmp/bill_matches_lines.py \
  && grep -q rm_bill_waits_for_writes apps/restaurant_management/restaurant_management/public/restaurant/js/order-item-class.js \
  && grep -q rm_bill_waits_for_writes apps/restaurant_management/restaurant_management/public/restaurant/js/table-order-class.js \
  && grep -q rm_bill_total_from_lines apps/restaurant_management/restaurant_management/restaurant_management/print_format/order_account/order_account.json
+
+COPY --chown=frappe:frappe restaurant/patches/whatsapp.py apps/restaurant_management/restaurant_management/whatsapp.py
+COPY restaurant/patches/_patchlib.py /tmp/_patchlib.py
+COPY restaurant/patches/whatsapp_hook.py /tmp/whatsapp_hook.py
+RUN python3 /tmp/whatsapp_hook.py \
+ && python3 -c "import ast; [ast.parse(open(p).read()) for p in ('apps/restaurant_management/restaurant_management/hooks.py', 'apps/restaurant_management/restaurant_management/whatsapp.py', 'apps/restaurant_management/restaurant_management/house.py')]" \
+ && python3 /tmp/check_globals.py apps/restaurant_management/restaurant_management/whatsapp.py apps/restaurant_management/restaurant_management/house.py \
+ && grep -q 'restaurant_management.whatsapp.Notification' apps/restaurant_management/restaurant_management/hooks.py
 
 # LAST STEP, ON PURPOSE: a patch guard that matches the wrong thing skips
 # silently and the bake still goes green. This asserts the end state instead.

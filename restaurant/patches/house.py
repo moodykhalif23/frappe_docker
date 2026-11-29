@@ -1071,6 +1071,8 @@ def ensure_custom_fields():
 	except Exception:
 		frappe.log_error(title="kitchen stock setup")
 	from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+	from restaurant_management.whatsapp import NUMBERS_FIELD as WHATSAPP_NUMBERS_FIELD
+	from restaurant_management.whatsapp import SETTINGS_FIELDS as WHATSAPP_SETTINGS_FIELDS
 
 	# rm_kot_rounds: has the switch ever existed before this deploy? Captured
 	# BEFORE the field is created, because the answer stops being knowable after.
@@ -1108,7 +1110,9 @@ def ensure_custom_fields():
 								dict(TW_SECTION, insert_after="rm_print_kitchen_on_send"),  # rm_till_withdrawals
 								dict(TW_DRAWINGS_FIELD, insert_after="rm_tw_section"),
 								dict(TW_BANK_FIELD, insert_after="rm_tw_drawings_account"),
-								dict(TW_CHARGES_FIELD, insert_after="rm_tw_bank_account")],
+								dict(TW_CHARGES_FIELD, insert_after="rm_tw_bank_account"),
+								*WHATSAPP_SETTINGS_FIELDS],
+		"Notification": [WHATSAPP_NUMBERS_FIELD],
 		"POS Closing Entry Detail": [dict(WITHDRAWN_FIELD, insert_after="expected_amount")],  # rm_till_withdrawals
 		"Order Entry Item": [dict(WAITER_FIELD, insert_after="item_name", read_only=1),
 							  dict(KOT_ROUND_FIELD, insert_after="ordered_time")],  # rm_kot_rounds
