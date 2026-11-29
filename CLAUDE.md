@@ -238,6 +238,17 @@ what is shipped and what is deliberately not. Read it before touching anything.
   changed on live is left as it is and the deploy log says `ENSURE drift:` with its name. Copy it
   back into `shipped/` before the next deploy, or the repo and live keep different reports.
 
+- **Email notifications also go to WhatsApp**: `whatsapp.py` replaces frappe's Notification controller through
+  `override_doctype_class`. An Email notification with numbers in `rm_whatsapp_to` queues `whatsapp.deliver`
+  after the commit, and it does this before the email is sent, so a broken email account cannot stop it. Sam
+  reads WhatsApp and not email, which is why it has to work this way round. The message is the email body turned
+  into WhatsApp text. The print attachment travels as frappe's own share link (`download_pdf?…&key=`, a
+  Document Share Key valid for 7 days), because Sozuri sends documents only by public URL. That link is built
+  inside the request, since `get_url()` takes https from Caddy's `X-Forwarded-Proto` and a background job would
+  produce `http://<site>`. The Sozuri project, key and channel are on Restaurant Settings. Every result, sent,
+  refused or unconfigured, shows as a comment on the document. The live daily report is a Notification that was
+  made on live and is not in this repo.
+
 ## Working on it
 
 - Run seed functions via console (NOT `bench execute` — the module doesn't resolve there, and piped multi-line IPython mangles indentation):

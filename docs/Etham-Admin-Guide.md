@@ -72,6 +72,16 @@ menu (⋮) → *Export* for Excel.
 > The three stock reports stay empty until your ingredient lists and recipes
 > are loaded (section 5). Sales reports work from day one.
 
+## The daily report on WhatsApp
+
+The closing email (subject *Etham Eatery: daily report*) can go to WhatsApp numbers as well. Each number gets the summary as a message, with the full PDF attached.
+
+1. Search `Restaurant Settings`. Under **WhatsApp (Sozuri)** enter the Sozuri project name and API key. Set the channel to `qr` so the report arrives even if nobody has written to the restaurant's number that day.
+2. Search `Notification` and open the one that sends the daily report. In **Also send on WhatsApp to**, put each number on its own line, starting with the country code: `254712345678`, not `0712345678`. Save.
+3. After the next close, open that POS Closing Entry. Under the email at the bottom you will see *WhatsApp sent to 254…*. If it failed, the same place says why.
+
+Other emailed notifications have the same box. Fill it in on each one Sam should get on WhatsApp.
+
 ---
 
 # 4. The menu — add, edit, remove a dish
