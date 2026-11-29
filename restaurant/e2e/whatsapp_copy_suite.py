@@ -37,13 +37,39 @@ class FakeResponse:
 		return self._body
 
 
-def refused(doc, number):
+def refused(name, number):
+	doc = frappe.get_doc("Notification", name)
+	doc.rm_whatsapp_to = number
 	try:
-		doc.rm_whatsapp_to = number
 		doc.save(ignore_permissions=True)
 		return False
 	except frappe.ValidationError:
 		return True
+
+
+def fire(closing, alert, since, enqueue):
+	jobs = []
+
+	def capture(method, *args, **kwargs):
+		if method == "restaurant_management.whatsapp.deliver":
+			jobs.append(kwargs)
+			return None
+		return enqueue(method, *args, **kwargs)
+
+	frappe.enqueue = capture
+	try:
+		evaluate_alert(frappe.get_doc("POS Closing Entry", closing), alert, "Submit")
+	finally:
+		frappe.enqueue = enqueue
+	email = frappe.get_all("Email Queue", filters={"reference_name": closing, "creation": [">=", since]}, pluck="name")
+	to = frappe.get_all("Email Queue Recipient", filters={"parent": ["in", email or [""]]}, pluck="recipient")
+	frappe.db.delete("Email Queue Recipient", {"parent": ["in", email or [""]]})
+	frappe.db.delete("Email Queue", {"name": ["in", email or [""]]})
+	return jobs, to
+
+
+def outgoing_account():
+	return frappe.db.get_value("Email Account", {"default_outgoing": 1, "enable_outgoing": 1}, "name")
 
 
 def comments(closing, since):
@@ -77,28 +103,27 @@ def run():
 		"attach_print": 1, "print_format": print_format, "recipients": [{"cc": EMAIL}],
 	}).insert(ignore_permissions=True)
 	share_keys = []
+	dummy_account = None
 	enqueue, post = frappe.enqueue, requests.post
 	try:
-		ok("a number in local format is refused", refused(alert, "0700000001"))
-		ok("a number with + and spaces is accepted", not refused(alert, "+254 700 000 001"))
-		alert.reload()
+		ok("a number in local format is refused", refused(alert.name, "0700000001"))
+		ok("a number with + and spaces is accepted", not refused(alert.name, "+254 700 000 001"))
 		ok("frappe loads Notification through the WhatsApp class",
 		   type(frappe.get_doc("Notification", alert.name)).__module__ == "restaurant_management.whatsapp")
 
-		jobs = []
+		if not outgoing_account():
+			jobs, to = fire(closing, alert.name, since, enqueue)
+			ok("with no outgoing email account the email fails, and the WhatsApp copy still goes",
+			   not to and len(jobs) == 1, "%s / %d" % (to, len(jobs)))
+			dummy_account = frappe.get_doc({
+				"doctype": "Email Account", "name": "WhatsApp copy suite", "email_account_name": "WhatsApp copy suite", "email_id": EMAIL,
+				"enable_outgoing": 1, "default_outgoing": 1, "smtp_server": "localhost", "smtp_port": 25,
+				"no_smtp_authentication": 1,
+			})
+			dummy_account.db_insert()
+			frappe.local.outgoing_email_account = {}
 
-		def capture(method, *args, **kwargs):
-			if method == "restaurant_management.whatsapp.deliver":
-				jobs.append(kwargs)
-				return None
-			return enqueue(method, *args, **kwargs)
-
-		frappe.enqueue = capture
-		evaluate_alert(frappe.get_doc("POS Closing Entry", closing), alert.name, "Submit")
-		frappe.enqueue = enqueue
-
-		email = frappe.get_all("Email Queue", filters={"reference_name": closing, "creation": [">=", since]}, pluck="name")
-		to = frappe.get_all("Email Queue Recipient", filters={"parent": ["in", email or [""]]}, pluck="recipient")
+		jobs, to = fire(closing, alert.name, since, enqueue)
 		ok("the email still goes out", EMAIL in to, to)
 		ok("one WhatsApp copy is queued", len(jobs) == 1, len(jobs))
 		job = jobs[0] if jobs else {}
@@ -118,8 +143,6 @@ def run():
 		ok("in the notification's print format", query.get("format") == print_format, query.get("format"))
 		share_keys = frappe.get_all("Document Share Key", filters={"reference_docname": closing, "key": query.get("key")},
 									pluck="name")
-		frappe.db.delete("Email Queue Recipient", {"parent": ["in", email or [""]]})
-		frappe.db.delete("Email Queue", {"name": ["in", email or [""]]})
 		frappe.db.commit()
 
 		anonymous = requests.get(document.get("url", ""), timeout=120)
@@ -181,6 +204,9 @@ def run():
 		for name in share_keys:
 			frappe.delete_doc("Document Share Key", name, ignore_permissions=True)
 		frappe.delete_doc("Notification", alert.name, ignore_permissions=True)
+		if dummy_account:
+			frappe.db.delete("Email Account", {"name": dummy_account.name})
+			frappe.local.outgoing_email_account = {}
 		frappe.db.commit()
 	print("%d/%d passed" % (sum(results), len(results)))
 	if not all(results):
