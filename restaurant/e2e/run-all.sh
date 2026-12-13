@@ -84,7 +84,7 @@ browser_suite "clicking a waiter opens their day book" waiter_drill_probe.mjs
 browser_suite "an empty table seats before it bills" tile_seats_probe.mjs
 browser_suite "deleting a table and a room from the floor" room_delete_probe.mjs
 browser_suite "assets go in fast, in one sitting" asset_entry_probe.mjs
-browser_suite "both slips print as one 80mm page" slip_print_probe.mjs
+browser_suite "both slips fit the 80mm roll" slip_print_probe.mjs
 browser_suite "Account after a + prints the tap" bill_print_probe.mjs
 browser_suite "a bank sweep can be recorded on the phone and at the till" till_bank_probe.mjs
 

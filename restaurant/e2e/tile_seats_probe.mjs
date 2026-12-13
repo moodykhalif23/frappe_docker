@@ -18,6 +18,12 @@ const pick = await p.evaluate(async () => {
     if (!(await frappe.call('restaurant_management.house.house_shift', {})).message) {
       await frappe.call('restaurant_management.house.open_day', { balances: JSON.stringify({ Cash: 5000 }) });
     }
+    const found = (await frappe.call('frappe.client.get_list', { doctype: 'Restaurant Waiter',
+      filters: { waiter_name: 'Test Waiter' }, fields: ['name'], limit_page_length: 1 })).message || [];
+    if (found.length) await frappe.call('frappe.client.set_value', { doctype: 'Restaurant Waiter',
+      name: found[0].name, fieldname: { pin: '4821', active: 1 } });
+    else await frappe.call('frappe.client.insert', { doc: { doctype: 'Restaurant Waiter',
+      waiter_name: 'Test Waiter', pin: '4821', active: 1, colour: '#2563eb' } });
     const free = ((await frappe.call('restaurant_management.house.free_tables', { whole_table: 1 })).message || [])
       .filter(t => t.description && !String(t.description).startsWith('Delivery'));
     return free.length ? { name: free[0].name, label: free[0].description, room: free[0].room }
@@ -49,8 +55,8 @@ ok('and it is not the order pad with its customer box',
 const pin = p.locator('.modal.show input[type="password"]').first();
 if (await pin.count()) {
   const sel = p.locator('.modal.show select').first();
-  if (await sel.count()) await sel.selectOption({ index: 1 }).catch(() => {});
-  await pin.fill('1111');
+  if (await sel.count()) await sel.selectOption('Test Waiter').catch(() => {});
+  await pin.fill('4821');
   await p.locator('.modal.show').last().getByRole('button', { name: /Sign in|Confirm|Continue/i })
     .first().click({ force: true }).catch(() => {});
   await p.waitForTimeout(6000);

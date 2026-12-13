@@ -68,19 +68,15 @@ ok('the counter is closed to start', !shift, JSON.stringify(shift));
 
 // A six-top with nothing on it, and no leftover checks.
 const table = await page.evaluate(async () => {
-  const tables = (await frappe.call('frappe.client.get_list', {
+  const delivery = await frappe.db.get_single_value('Restaurant Settings', 'delivery_room');
+  const tables = ((await frappe.call('frappe.client.get_list', {
     doctype: 'Restaurant Object', filters: { type: 'Table' },
-    fields: ['name', 'description', 'no_of_seats'], limit_page_length: 0 })).message || [];
+    fields: ['name', 'description', 'no_of_seats', 'room'], limit_page_length: 0 })).message || [])
+    .filter(x => x.room !== delivery);
   const t = tables.find(x => x.no_of_seats >= 6) || tables[0];
   await frappe.call('frappe.client.set_value', {
     doctype: 'Restaurant Object', name: t.name, fieldname: 'no_of_seats', value: 6 });
-  const orders = (await frappe.call('frappe.client.get_list', {
-    doctype: 'Table Order', filters: { table: t.name, status: ['not in', ['Cancelled', 'Invoiced']] },
-    fields: ['name'], limit_page_length: 0 })).message || [];
-  for (const o of orders) {
-    await frappe.call('frappe.client.set_value', {
-      doctype: 'Table Order', name: o.name, fieldname: { status: 'Cancelled', show_in_pos: 0 } });
-  }
+  await frappe.call('restaurant_management.house.release_table', { table: t.name });
   return t;
 });
 ok('a six-top to work with', !!table, `${table.description} (${table.name})`);
@@ -210,6 +206,7 @@ ok('each badge names its waiter', !!tile && /AT/.test(tile.badges.join('')) && /
    JSON.stringify(tile && tile.badges));
 ok('no page errors', errs.length === 0, JSON.stringify(errs.slice(0, 3)));
 
+await server('release_table', { table: table.name }).catch(() => null);
 const failed = results.filter(r => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} passed`);
 await browser.close();

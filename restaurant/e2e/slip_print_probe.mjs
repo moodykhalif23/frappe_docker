@@ -32,6 +32,19 @@ for (const [label, dt, fmt] of SLIPS) {
   // screen styling gives .print-format an 11.69in min-height; only print media measures the slip
   await p.emulateMedia({ media: 'print' });
   await p.setViewportSize({ width: 302, height: 1200 });
+  const rule = await p.evaluate(() => (document.documentElement.innerHTML.match(/@page\s*\{[^}]*\}/) || [''])[0]);
+  if (/size:\s*80mm auto/.test(rule)) {
+    // the till's CT-S300 driver sizes `80mm auto` to its roll and cuts; a PDF has no roll and falls back to Letter
+    const fit = await p.evaluate(() => {
+      const r = document.querySelector('.print-format').getBoundingClientRect();
+      return { w: +(r.width / (96 / 25.4)).toFixed(1), spill: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+    });
+    ok(`the ${label} is laid out 80mm wide for the roll`, Math.abs(fit.w - 80) < 1.5, `${fit.w}mm`);
+    ok(`and nothing spills past the roll`, fit.spill <= 0, `${fit.spill}px`);
+    await p.emulateMedia({ media: 'screen' });
+    await p.setViewportSize({ width: 1440, height: 950 });
+    continue;
+  }
   const used = await p.evaluate(() => +(document.body.scrollHeight / (96 / 25.4)).toFixed(1));
   const pdf = await p.pdf({ preferCSSPageSize: true, printBackground: true });
   const s = pdf.toString('latin1');
