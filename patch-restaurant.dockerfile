@@ -174,7 +174,8 @@ COPY restaurant/patches/responsive.css /tmp/responsive.css
 COPY restaurant/patches/menu_card.css /tmp/menu_card.css
 COPY restaurant/patches/floor_handles.css /tmp/floor_handles.css
 COPY restaurant/patches/door.css /tmp/door.css
-RUN cat /tmp/waiter_badge.css /tmp/seats.css /tmp/responsive.css /tmp/menu_card.css /tmp/door.css /tmp/floor_handles.css >> apps/restaurant_management/restaurant_management/restaurant_management/page/restaurant_manage/restaurant_manage.css
+COPY restaurant/patches/cart.css /tmp/cart.css
+RUN cat /tmp/waiter_badge.css /tmp/seats.css /tmp/responsive.css /tmp/menu_card.css /tmp/door.css /tmp/floor_handles.css /tmp/cart.css >> apps/restaurant_management/restaurant_management/restaurant_management/page/restaurant_manage/restaurant_manage.css
 COPY --chown=frappe:frappe restaurant/patches/report/sales_by_waiter apps/restaurant_management/restaurant_management/restaurant_management/report/sales_by_waiter
 # one waiter's day, line by line, reached by clicking their name on Sales by Waiter
 COPY --chown=frappe:frappe restaurant/patches/report/waiter_day_book apps/restaurant_management/restaurant_management/restaurant_management/report/waiter_day_book
@@ -593,6 +594,12 @@ RUN python3 /tmp/report_email_hook.py \
  && python3 -c "import ast; [ast.parse(open(p).read()) for p in ('apps/restaurant_management/restaurant_management/hooks.py', 'apps/restaurant_management/restaurant_management/report_email.py')]" \
  && python3 /tmp/check_globals.py apps/restaurant_management/restaurant_management/report_email.py \
  && grep -q 'restaurant_management.report_email.AutoEmailReport' apps/restaurant_management/restaurant_management/hooks.py
+
+COPY restaurant/patches/sent_line_stays.py /tmp/sent_line_stays.py
+RUN python3 /tmp/sent_line_stays.py \
+ && python3 -c "import ast; ast.parse(open('apps/restaurant_management/restaurant_management/restaurant_management/doctype/table_order/table_order.py').read())" \
+ && python3 /tmp/check_globals.py apps/restaurant_management/restaurant_management/restaurant_management/doctype/table_order/table_order.py \
+ && node --check apps/restaurant_management/restaurant_management/public/restaurant/js/order-item-class.js
 
 # LAST STEP, ON PURPOSE: a patch guard that matches the wrong thing skips
 # silently and the bake still goes green. This asserts the end state instead.

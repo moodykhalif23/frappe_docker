@@ -280,6 +280,12 @@ leftovers by itself.
   *Bank settlement* when it went to the bank. Bank settlements post to the **Bank** account, which you
   can rename to your bank's name in the Chart of Accounts. Record each one on the day it happens, while
   the SMS is still on the phone.
+- **The stock ledger by email**: Every night, a little after midnight, the system emails the day's
+  stock movements: what was received, what was issued, what is left in the store and what it is
+  worth. To change who gets it, open Auto Email Report in the search bar, open Stock Ledger and edit
+  the Email To box, one address per line. The Send Now button on that page sends a copy at once. A
+  night with nothing recorded still sends a short email that says so, which tells you that nobody
+  entered the day's deliveries or kitchen issues.
 - **Release** (floor toolbar) voids a table's unpaid checks and frees its
   seats — cashier/manager only, and it never touches a paid sale.
 - Receipts print from the pad after payment and open the print dialog

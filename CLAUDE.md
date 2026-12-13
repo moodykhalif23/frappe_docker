@@ -256,6 +256,25 @@ what is shipped and what is deliberately not. Read it before touching anything.
   refused or unconfigured, shows as a comment on the document. The live daily report is a Notification that was
   made on live and is not in this repo.
 
+- **The stock ledger by email**: it goes out every night, from frappe's `daily_maintenance` job a little after
+  midnight. It is a frappe Auto Email Report named "Stock Ledger", and it was made on live, so the recipients are not
+  in this repo. `report_email.py` replaces that doctype's controller through `override_doctype_class` and builds the
+  email itself for any report listed in its `COLUMNS`. Frappe's own layout sends 23 columns with every item and
+  voucher as a blue link, and its PDF drops whatever does not fit the page. Ours sends twelve columns as plain text
+  with inline styles, and a day with no movements says so instead of arriving as an empty table. The record's filters
+  must carry `valuation_field_type: "Currency"`. The desk sets that filter from the report page, and without it the
+  rate column has no type and prints as raw text. A report that is not in `COLUMNS`, and any format other than HTML,
+  still goes through frappe's code.
+
+- **The bill panel on the pad**: `cart.css` lays it out as a flex column, so the bill list runs down to the dish
+  editor row. Upstream sizes the list with `calc(100% - 400px)` and pins the editor row at `bottom: 265px`, which left
+  70px blank between them. The editor row (Qty, Discount, Rate and the bin) was looked up with a jQuery id selector
+  built from the table's name, so on a table called "Table 9" it was never drawn and the number pad had nothing to
+  type into. `id_selector_spaces.py` had fixed three of those lookups and missed this one. A picked dish is a teal row
+  now, because upstream's grey one kept an empty padded box under it. Page styles stay in the browser's localStorage
+  until the asset version changes. After editing a page stylesheet in a dev container, touch
+  `sites/assets/assets.json`, or your browser keeps the old rules while a fresh playwright context shows the new ones.
+
 ## Working on it
 
 - Run seed functions via console (NOT `bench execute` — the module doesn't resolve there, and piped multi-line IPython mangles indentation):

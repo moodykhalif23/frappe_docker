@@ -1,0 +1,50 @@
+
+/* rm-cart-fills: the bill list runs down to the dish editor row; upstream's fixed offsets left 70px blank above it. */
+.order-manage.desk .tab.items-cart,
+.order-manage.mob .tab.items-cart.active {
+  display: flex !important;
+  flex-direction: column;
+}
+.order-manage .tab.items-cart .panel-order-items {
+  flex: 1 1 0;
+  height: auto !important;
+  min-height: 150px;
+}
+.order-manage .tab.items-cart .products-list {
+  margin-bottom: 0;
+  padding: 0 !important;
+}
+.order-manage .tab.items-cart .panel-order-edit,
+.order-manage .tab.items-cart .pad-container {
+  position: static !important;
+  flex: none;
+}
+/* the Order button's unsent count is placed against the pad */
+.order-manage .tab.items-cart .pad-container {
+  position: relative !important;
+  bottom: auto !important;
+}
+
+/* rm-cart-selected: the picked dish is a soft teal row with an accent bar; upstream's grey slab kept an empty padded strip under it. */
+.order-manage .panel-order-items ul.products-list li.selected {
+  background-color: #e6f5f2 !important;
+  box-shadow: inset 3px 0 0 #0e9f8e;
+}
+.order-manage .products-list li .card-footer {
+  background: transparent;
+  border: 0;
+}
+.order-manage .products-list li .form-editor {
+  max-height: none;
+  overflow: visible;
+  padding: 0 !important;
+}
+.order-manage .products-list li .form-editor > .desk-form {
+  max-height: 250px;
+  overflow-y: auto;
+  margin: 4px 0 6px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #cfe5e0;
+  border-radius: 6px;
+}

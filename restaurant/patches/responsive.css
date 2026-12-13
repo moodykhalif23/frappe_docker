@@ -28,20 +28,10 @@
     overflow-x: hidden;
     overflow-y: auto;
   }
-  /* height: calc(100% - 334px) goes negative on a short screen and the cart disappears entirely; bound. */
-  .container-order-items .panel-order-items {
-    height: auto !important;
-    min-height: 150px;
-    max-height: 45vh;
-    overflow-y: auto;
-  }
 }
 
 /* Handheld. */
 @media (max-width: 640px) {
-  .container-order-items .panel-order-items {
-    max-height: 38vh;
-  }
   .pos-items .widget-group-body {
     grid-template-columns: 1fr;
     gap: 8px;

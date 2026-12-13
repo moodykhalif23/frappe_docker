@@ -7,6 +7,8 @@ FILES = {
          'wrapper: $(document.getElementById(this.item_container_name)),'),
         ('$("#" + this.pad_container_name).empty()',
          '$(document.getElementById(this.pad_container_name)).empty()'),
+        ('const container = "#" + this.editor_container_name;',
+         'const container = document.getElementById(this.editor_container_name);'),
         ('const container = $("#" + this.identifier);',
          'const container = $(document.getElementById(this.identifier));'),
     ],
