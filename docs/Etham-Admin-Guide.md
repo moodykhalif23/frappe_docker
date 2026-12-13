@@ -280,6 +280,11 @@ leftovers by itself.
   *Bank settlement* when it went to the bank. Bank settlements post to the **Bank** account, which you
   can rename to your bank's name in the Chart of Accounts. Record each one on the day it happens, while
   the SMS is still on the phone.
+- **Taking a dish off a bill**: A waiter who taps the wrong dish taps it again in the bill and
+  double-taps the bin next to the Qty row. Minus takes one off at a time. Both stop working once the
+  order has gone to the kitchen, because by then the food is being cooked. From that point the
+  cashier or manager has to void the whole check with Release on the floor toolbar. A waiter cannot
+  change a price or give a discount on the pad.
 - **The stock ledger by email**: Every night, a little after midnight, the system emails the day's
   stock movements: what was received, what was issued, what is left in the store and what it is
   worth. To change who gets it, open Auto Email Report in the search bar, open Stock Ledger and edit

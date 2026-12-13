@@ -275,6 +275,15 @@ what is shipped and what is deliberately not. Read it before touching anything.
   until the asset version changes. After editing a page stylesheet in a dev container, touch
   `sites/assets/assets.json`, or your browser keeps the old rules while a fresh playwright context shows the new ones.
 
+- **A fired dish stays on the bill**: the bin in the editor row takes a line off only while it is unsent. Upstream let
+  a waiter void a line at "Sent", and `kot_rounds_js.py` widened that to every later status so that rounds would not
+  take it away. Nobody at Etham could use it, because the editor row was never drawn on a table with a space in its
+  name. Fixing the row would have handed every waiter a silent void, with no PIN, no reason and only frappe's version
+  history as a trace. `sent_line_stays.py` ties the bin to the statuses a line can still be edited in, and
+  `TableOrder.delete_item` refuses the same removal from a direct call. Dividing a check passes `unrestricted` and can
+  still move a fired dish. The cashier's Release is how a check the kitchen already has gets voided. The row's
+  Discount and Rate boxes work only when the POS Profile allows them, and Etham's has both switched off.
+
 ## Working on it
 
 - Run seed functions via console (NOT `bench execute` — the module doesn't resolve there, and piped multi-line IPython mangles indentation):

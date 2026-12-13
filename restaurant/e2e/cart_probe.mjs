@@ -37,7 +37,7 @@ const panel = () => p.evaluate(() => {
     qty: ((editor.querySelector('[name="qty"]') || {}).innerText || '').trim(),
     listToEditor: Math.round(box(editor).top - box(list).bottom), lastLineToEditor: Math.round(box(editor).top - box(lines[lines.length - 1]).bottom),
     editorToPad: Math.round(box(pad).top - box(editor).bottom), padToBottom: Math.round(box(tab).bottom - box(pad).bottom),
-    badge: (() => { const b = box(q('.pad-container .badge-btn')), o = box(q('.pad-container .btn-order')); return b.width > 0 && b.top >= o.top - 3 && b.bottom <= o.bottom + 3 && b.left >= o.left - 3 && b.right <= o.right + 3; })(),
+    badge: (() => { const el = q('.pad-container .badge-btn'); if (!el) return null; const b = box(el), o = box(q('.pad-container .btn-order')); return b.width > 0 && b.top >= o.top - 3 && b.bottom <= o.bottom + 3 && b.left >= o.left - 3 && b.right <= o.right + 3; })(),
     strip: picked ? Math.round(box(picked.querySelector('.card-footer')).height) : -1,
     tint: picked ? getComputedStyle(picked).backgroundColor : 'none picked',
   };
