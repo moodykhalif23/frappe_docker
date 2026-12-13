@@ -238,6 +238,13 @@ what is shipped and what is deliberately not. Read it before touching anything.
   changed on live is left as it is and the deploy log says `ENSURE drift:` with its name. Copy it
   back into `shipped/` before the next deploy, or the repo and live keep different reports.
 
+- **Till withdrawals**: money taken out of a till is a `Till Withdrawal`, recorded on `/till-withdrawal` (paste the
+  M-Pesa SMS) or at the till under Day › Record a till withdrawal. It posts a journal entry that credits the till's
+  account, and the close takes it off the expected balance. Anything taken out without being recorded shows as SHORT on the daily report. Etham went 56 days with a short M-Pesa line and recorded no withdrawals at all. A *Bank settlement* posts to `Restaurant Settings.rm_tw_bank_account`. Etham's chart had no bank ledger, because the
+  only Bank-type account was the M-Pesa till itself and that is also the company's default bank account. So
+  `_ensure_till_withdrawal_accounts` sets the one bank ledger that is not a till's, or creates `Bank - <abbr>` when
+  there is none. With several it leaves the field blank, which hides the option. It never overwrites a chosen account.
+
 - **Email notifications also go to WhatsApp**: `whatsapp.py` replaces frappe's Notification controller through
   `override_doctype_class`. An Email notification with numbers in `rm_whatsapp_to` queues `whatsapp.deliver`
   after the commit, and it does this before the email is sent, so a broken email account cannot stop it. Sam

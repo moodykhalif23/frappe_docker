@@ -28,6 +28,8 @@
           } },
         { fieldname: "warn", fieldtype: "HTML" },
         { fieldname: "mode_of_payment", fieldtype: "Select", label: __("From"), options: "M-Pesa\nCash", default: "M-Pesa" },
+        { fieldname: "purpose", fieldtype: "Select", label: __("What for"), options: "Owner withdrawal\nBank settlement",
+          default: "Owner withdrawal" },
         { fieldname: "amount", fieldtype: "Currency", label: __("Amount withdrawn"), reqd: 1 },
         { fieldname: "reference", fieldtype: "Data", label: __("M-Pesa code"), reqd: 1 },
         { fieldname: "cb", fieldtype: "Column Break" },

@@ -969,8 +969,9 @@ def _ensure_till_withdrawal_accounts():
 	Only an EMPTY setting is filled, so an account the accountant has chosen is
 	never overwritten by a deploy. Owner withdrawals go to an equity "Owner's
 	Drawings" account (made under the company's Equity root if missing);
-	Safaricom's charges to Bank Charges. Bank settlements stay blank until a real
-	bank account is chosen, which also keeps that option off the phone page."""
+	Safaricom's charges to Bank Charges. Bank settlements go to the company's one
+	bank ledger that is not a till's, or a new "Bank" ledger when it has none; with
+	several the setting stays blank for the accountant, which hides that option."""
 	settings = "Restaurant Settings"
 	company = (frappe.defaults.get_global_default("company")
 			   or frappe.db.get_value("Company", {}, "name"))
@@ -991,6 +992,17 @@ def _ensure_till_withdrawal_accounts():
 		charges = frappe.db.exists("Account", "Bank Charges - %s" % abbr)
 		if charges:
 			frappe.db.set_single_value(settings, "rm_tw_charges_account", charges)
+	if not frappe.db.get_value(settings, settings, "rm_tw_bank_account"):
+		tills = frappe.get_all("Mode of Payment Account", filters={"company": company}, pluck="default_account")
+		banks = frappe.get_all("Account", pluck="name", filters={
+			"company": company, "account_type": "Bank", "is_group": 0, "disabled": 0, "name": ["not in", tills or [""]]})
+		group = frappe.db.get_value("Account", {"company": company, "account_type": "Bank", "is_group": 1}, "name")
+		if not banks and group:
+			banks = [frappe.get_doc({"doctype": "Account", "account_name": "Bank", "company": company,
+									 "parent_account": group, "account_type": "Bank",
+									 "is_group": 0}).insert(ignore_permissions=True).name]
+		if len(banks) == 1:
+			frappe.db.set_single_value(settings, "rm_tw_bank_account", banks[0])
 
 
 def _ensure_default_print_formats():

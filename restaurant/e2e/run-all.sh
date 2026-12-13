@@ -71,6 +71,7 @@ server_suite "a printed bill adds up" bill_total_suite.py
 server_suite "a room or table is deleted, or says why not" room_delete_suite.py
 server_suite "the month and sales reports ship from the repo" shipped_reports_suite.py
 server_suite "a notification with WhatsApp numbers sends its email there too" whatsapp_copy_suite.py
+server_suite "a till swept to the bank is a bank settlement" till_bank_suite.py
 browser_suite "floor, waiter, order, dispatch" flow.mjs
 browser_suite "the door" door.mjs
 browser_suite "seats, parties and the counter" seats.mjs
@@ -85,6 +86,7 @@ browser_suite "deleting a table and a room from the floor" room_delete_probe.mjs
 browser_suite "assets go in fast, in one sitting" asset_entry_probe.mjs
 browser_suite "both slips print as one 80mm page" slip_print_probe.mjs
 browser_suite "Account after a + prints the tap" bill_print_probe.mjs
+browser_suite "a bank sweep can be recorded on the phone and at the till" till_bank_probe.mjs
 
 echo
 echo "================ verdict ================"

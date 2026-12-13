@@ -273,6 +273,13 @@ leftovers by itself.
 - **M-Pesa reconciles by code**: the `M-Pesa Payments` report lists every
   mobile-money payment with its code, amount, invoice, waiter and cashier for
   a date range — tick it off against the M-Pesa statement, or search one code.
+- **Money taken out of the M-Pesa till**: record it, or the daily report shows the M-Pesa line as SHORT
+  by that amount. On a phone open `/till-withdrawal`, paste the M-Pesa SMS, check the amount and code,
+  pick what it was for and press *Record withdrawal*. The cashier can do the same at the till from
+  **Day › Record a till withdrawal**. Pick *Owner withdrawal* when the owner keeps the money and
+  *Bank settlement* when it went to the bank. Bank settlements post to the **Bank** account, which you
+  can rename to your bank's name in the Chart of Accounts. Record each one on the day it happens, while
+  the SMS is still on the phone.
 - **Release** (floor toolbar) voids a table's unpaid checks and frees its
   seats — cashier/manager only, and it never touches a paid sale.
 - Receipts print from the pad after payment and open the print dialog
