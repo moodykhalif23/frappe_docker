@@ -587,6 +587,13 @@ RUN python3 /tmp/whatsapp_hook.py \
  && python3 /tmp/check_globals.py apps/restaurant_management/restaurant_management/whatsapp.py apps/restaurant_management/restaurant_management/house.py \
  && grep -q 'restaurant_management.whatsapp.Notification' apps/restaurant_management/restaurant_management/hooks.py
 
+COPY --chown=frappe:frappe restaurant/patches/report_email.py apps/restaurant_management/restaurant_management/report_email.py
+COPY restaurant/patches/report_email_hook.py /tmp/report_email_hook.py
+RUN python3 /tmp/report_email_hook.py \
+ && python3 -c "import ast; [ast.parse(open(p).read()) for p in ('apps/restaurant_management/restaurant_management/hooks.py', 'apps/restaurant_management/restaurant_management/report_email.py')]" \
+ && python3 /tmp/check_globals.py apps/restaurant_management/restaurant_management/report_email.py \
+ && grep -q 'restaurant_management.report_email.AutoEmailReport' apps/restaurant_management/restaurant_management/hooks.py
+
 # LAST STEP, ON PURPOSE: a patch guard that matches the wrong thing skips
 # silently and the bake still goes green. This asserts the end state instead.
 COPY restaurant/PATCH_MANIFEST /tmp/PATCH_MANIFEST

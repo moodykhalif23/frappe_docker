@@ -133,3 +133,6 @@ apps/restaurant_management/restaurant_management/whatsapp.py :: class Notificati
 apps/restaurant_management/restaurant_management/whatsapp.py :: def deliver(
 apps/restaurant_management/restaurant_management/hooks.py :: override_doctype_class["Notification"] = "restaurant_management.whatsapp.Notification"
 apps/restaurant_management/restaurant_management/house.py :: WHATSAPP_SETTINGS_FIELDS
+
+apps/restaurant_management/restaurant_management/report_email.py :: class AutoEmailReport(FrappeAutoEmailReport)
+apps/restaurant_management/restaurant_management/hooks.py :: override_doctype_class["Auto Email Report"] = "restaurant_management.report_email.AutoEmailReport"
