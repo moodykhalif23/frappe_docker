@@ -188,7 +188,7 @@ COPY restaurant/patches/build_stamp.js /tmp/build_stamp.js
 RUN { echo ';'; cat /tmp/build_stamp.js; } >> apps/restaurant_management/restaurant_management/restaurant_management/page/restaurant_manage/restaurant_manage.js \
  && sed -i "s|__RM_BUILD__|$(date -u +%Y%m%d%H%M%S)|" apps/restaurant_management/restaurant_management/restaurant_management/page/restaurant_manage/restaurant_manage.js \
  && node --check apps/restaurant_management/restaurant_management/restaurant_management/page/restaurant_manage/restaurant_manage.js
-# a looping notice along the bottom of every desk page, on while the rm_payment_notice default holds text
+# a banner along the bottom of every desk page, shown while the rm_payment_due default holds a time
 COPY --chown=frappe:frappe restaurant/patches/images apps/restaurant_management/restaurant_management/public/images
 COPY --chown=frappe:frappe restaurant/patches/payment_notice.js apps/restaurant_management/restaurant_management/public/notice/payment-notice.js
 COPY --chown=frappe:frappe restaurant/patches/payment_notice.css apps/restaurant_management/restaurant_management/public/notice/payment-notice.css

@@ -286,13 +286,19 @@ what is shipped and what is deliberately not. Read it before touching anything.
 
 - **The payment notice**: a banner along the bottom of every desk page. The picture,
   `restaurant/patches/images/payment-notice.webp`, was cut from the owner's mockup: a lit tree with gifts, a string of
-  lights, snow and two pines. A live countdown sits over the pill painted into it. It shows while the global default
-  `rm_payment_due` holds a time with its offset, such as `2026-12-20T00:00:00+03:00`, and reads "Payment overdue"
-  once that time passes. Set or clear it with `frappe.db.set_default` in the console, then `bench clear-cache`. A tab
-  that is already open keeps the old state until it is reloaded. The banner scales with the screen width (its band
-  is 106 of the picture's 2964 pixels), which is why the countdown is placed in `vw`. On the till it sits on the 25px
-  footer, and it lifts the floor and shortens every `.modal` by its own height. `notice_probe.mjs` checks the layout
-  and skips while the notice is off.
+  lights, snow and two pines. The mockup's countdown pill was painted out of it. It shows while the global default
+  `rm_payment_due` holds a time with its offset, such as `2026-12-20T00:00:00+03:00`. Set or clear it with
+  `frappe.db.set_default` in the console, then `bench clear-cache`. A tab that is already open keeps the old state
+  until it is reloaded. The countdown to that time is commented out in `payment_notice.js` while the client has a
+  grace period. Uncomment it and rebake to show it again; it reads "Payment overdue" once the time passes. The banner
+  scales with the screen width (its band is 106 of the picture's 2964 pixels), which is why the countdown is placed
+  in `vw`. On the till it sits on the 25px footer, and it lifts the floor and shortens every `.modal` by its own
+  height. `notice_probe.mjs` checks the layout, checks the countdown only when it is on, and skips while the notice
+  is off.
+- **The till's top edge**: the floor is a fixed layer at z-index 200, pinned by upstream 60px down. The v16 page head
+  is 48px plus a border, so a blank strip sat above the room tabs, and the head's "⋯" menu opened under the floor,
+  where a tap on "Release a table" hit a room tab. `seats.css` starts the floor at the head's bottom and lifts the
+  head above it on the till.
 
 ## Working on it
 
