@@ -139,6 +139,7 @@ apps/restaurant_management/restaurant_management/hooks.py :: override_doctype_cl
 
 apps/restaurant_management/restaurant_management/restaurant_management/page/restaurant_manage/restaurant_manage.css :: rm-cart-fills
 apps/restaurant_management/restaurant_management/restaurant_management/page/restaurant_manage/restaurant_manage.css :: rm-menu-above-floor
+apps/restaurant_management/restaurant_management/restaurant_management/page/restaurant_manage/restaurant_manage.css :: rm-floor-under-head
 apps/restaurant_management/restaurant_management/restaurant_management/page/restaurant_manage/restaurant_manage.css :: rm-cart-selected
 apps/restaurant_management/restaurant_management/public/restaurant/js/order-manage-class.js :: document.getElementById(this.editor_container_name)
 apps/restaurant_management/restaurant_management/restaurant_management/doctype/table_order/table_order.py :: rm_sent_line_stays

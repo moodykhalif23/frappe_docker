@@ -20,6 +20,6 @@ body[data-route="restaurant-manage"] { --rm-notice-lift: 25px; }
 .rm-notice-clock svg { width: max(11px, 0.85vw); height: max(11px, 0.85vw); stroke: #fff; }
 .rm-notice-clock b { color: #ffd23f; font-variant-numeric: tabular-nums; }
 body.rm-notice-on { padding-bottom: calc(var(--rm-notice-h) + var(--rm-notice-lift)); }
-body.rm-notice-on .restaurant-manage { height: calc(100% - 85px - var(--rm-notice-h)); }
+body.rm-notice-on .restaurant-manage { height: calc(100% - var(--page-head-height) - 26px - var(--rm-notice-h)); }
 body.rm-notice-on #alert-container { bottom: calc(var(--rm-notice-h) + var(--rm-notice-lift)); }
 body.rm-notice-on .modal { max-height: calc(100% - var(--rm-notice-h) - var(--rm-notice-lift)); }

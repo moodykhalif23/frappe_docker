@@ -92,3 +92,6 @@ body.rm-no-floor-edit .floor-map-tool-box { display: none !important; }
 
 /* rm-menu-above-floor: the floor is a fixed layer at z-index 200, so the page menu opened under it and a tap on "Release a table" or "Reprint a bill" landed on the room tabs */
 body[data-route="restaurant-manage"] .page-head { z-index: 201; }
+
+/* rm-floor-under-head: the floor was pinned 60px down, but the v16 header is 48px and a border, which left a blank strip above the rooms */
+body[data-route="restaurant-manage"] .restaurant-manage { top: calc(var(--page-head-height) + 1px); }
