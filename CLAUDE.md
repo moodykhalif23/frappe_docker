@@ -284,15 +284,15 @@ what is shipped and what is deliberately not. Read it before touching anything.
   still move a fired dish. The cashier's Release is how a check the kitchen already has gets voided. The row's
   Discount and Rate boxes work only when the POS Profile allows them, and Etham's has both switched off.
 
-- **The payment notice**: a dark bar along the bottom of every desk page. unDraw's Santa and trees stand behind the
-  scrolling notice and a countdown, and a string of lights drawn in SVG is wrapped round the banner. The script
-  redraws the string when the window is resized, because the bulbs are placed along the banner's real edge. It shows while the global default
-  `rm_payment_notice` holds text. `rm_payment_due`, a time with its offset such as `2026-12-20T00:00:00+03:00`, adds
-  the countdown, which reads "Payment overdue" once that time passes. Set or clear both with
-  `frappe.db.set_default` in the console, then `bench clear-cache`. A tab that is already open keeps the old state
-  until it is reloaded. The bar lifts the till's footer and the floor, and shortens every `.modal`, by its own height. The pad's
-  window gets 25px less through an inline height, which the CSS matches by that string, so a window sized some
-  other way would run under the bar. `notice_probe.mjs` checks the layout and skips when the notice is off.
+- **The payment notice**: a banner along the bottom of every desk page. The picture,
+  `restaurant/patches/images/payment-notice.webp`, was cut from the owner's mockup: a lit tree with gifts, a string of
+  lights, snow and two pines. A live countdown sits over the pill painted into it. It shows while the global default
+  `rm_payment_due` holds a time with its offset, such as `2026-12-20T00:00:00+03:00`, and reads "Payment overdue"
+  once that time passes. Set or clear it with `frappe.db.set_default` in the console, then `bench clear-cache`. A tab
+  that is already open keeps the old state until it is reloaded. The banner scales with the screen width (its band
+  is 106 of the picture's 2964 pixels), which is why the countdown is placed in `vw`. On the till it sits on the 25px
+  footer, and it lifts the floor and shortens every `.modal` by its own height. `notice_probe.mjs` checks the layout
+  and skips while the notice is off.
 
 ## Working on it
 
