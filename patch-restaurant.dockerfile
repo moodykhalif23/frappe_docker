@@ -188,6 +188,15 @@ COPY restaurant/patches/build_stamp.js /tmp/build_stamp.js
 RUN { echo ';'; cat /tmp/build_stamp.js; } >> apps/restaurant_management/restaurant_management/restaurant_management/page/restaurant_manage/restaurant_manage.js \
  && sed -i "s|__RM_BUILD__|$(date -u +%Y%m%d%H%M%S)|" apps/restaurant_management/restaurant_management/restaurant_management/page/restaurant_manage/restaurant_manage.js \
  && node --check apps/restaurant_management/restaurant_management/restaurant_management/page/restaurant_manage/restaurant_manage.js
+# a looping notice along the bottom of every desk page, on while the rm_payment_notice default holds text
+COPY --chown=frappe:frappe restaurant/patches/images apps/restaurant_management/restaurant_management/public/images
+COPY --chown=frappe:frappe restaurant/patches/payment_notice.js apps/restaurant_management/restaurant_management/public/notice/payment-notice.js
+COPY --chown=frappe:frappe restaurant/patches/payment_notice.css apps/restaurant_management/restaurant_management/public/notice/payment-notice.css
+COPY restaurant/patches/_patchlib.py /tmp/_patchlib.py
+COPY restaurant/patches/payment_notice_hook.py /tmp/payment_notice_hook.py
+RUN python3 /tmp/payment_notice_hook.py \
+ && python3 -c "import ast; ast.parse(open('apps/restaurant_management/restaurant_management/hooks.py').read())" \
+ && node --check apps/restaurant_management/restaurant_management/public/notice/payment-notice.js
 # the app's bare app_include_js/css URLs were cached by the CDN across deploys
 COPY restaurant/patches/versioned_includes.py /tmp/versioned_includes.py
 RUN python3 /tmp/versioned_includes.py "$(date -u +%Y%m%d%H%M%S)" \

@@ -89,3 +89,6 @@ body.rm-no-floor-edit .add-room,
 body.rm-no-floor-edit .d-toll-box,
 body.rm-no-floor-edit .resize-handle,
 body.rm-no-floor-edit .floor-map-tool-box { display: none !important; }
+
+/* rm-menu-above-floor: the floor is a fixed layer at z-index 200, so the page menu opened under it and a tap on "Release a table" or "Reprint a bill" landed on the room tabs */
+body[data-route="restaurant-manage"] .page-head { z-index: 201; }

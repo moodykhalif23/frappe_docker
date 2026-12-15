@@ -90,6 +90,7 @@ browser_suite "both slips fit the 80mm roll" slip_print_probe.mjs
 browser_suite "Account after a + prints the tap" bill_print_probe.mjs
 browser_suite "a bank sweep can be recorded on the phone and at the till" till_bank_probe.mjs
 browser_suite "the bill list sits on the dish editor row" cart_probe.mjs
+browser_suite "the payment notice sits under the till" notice_probe.mjs
 
 echo
 echo "================ verdict ================"

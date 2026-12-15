@@ -1,0 +1,25 @@
+/* rm-payment-notice: the banner picture along the bottom of every desk page, with the live countdown on it */
+/* the picture is 2964 x 286 and its dark band is the bottom 106 rows; the till keeps its 25px footer under it */
+:root { --rm-notice-h: calc(100vw * 106 / 2964); --rm-notice-lift: 0px; }
+body[data-route="restaurant-manage"] { --rm-notice-lift: 25px; }
+.rm-notice {
+	position: fixed; left: 0; right: 0; bottom: var(--rm-notice-lift); z-index: 1045;
+	height: var(--rm-notice-h); color: #fff; pointer-events: none;
+}
+.rm-notice-art {
+	position: absolute; left: 0; bottom: 0; width: 100%; aspect-ratio: 2964 / 286;
+	background: url("/assets/restaurant_management/images/payment-notice.webp") no-repeat 0 100% / 100% auto;
+}
+.rm-notice-clock {
+	position: absolute; left: 90.92vw; top: 50%; transform: translate(-50%, -50%);
+	display: flex; align-items: center; justify-content: center; gap: 0.35vw;
+	min-width: 9.7vw; min-height: 1.85vw; padding: 0.1vw 0.7vw; border-radius: 3vw; white-space: nowrap;
+	font-size: clamp(10px, 0.7vw, 16px); font-weight: 600;
+	background: linear-gradient(#f0142d, #c50d20); border: 0.13vw solid #ffd23f; box-shadow: 0 0 0.9vw rgba(255, 40, 60, 0.8);
+}
+.rm-notice-clock svg { width: max(11px, 0.85vw); height: max(11px, 0.85vw); stroke: #fff; }
+.rm-notice-clock b { color: #ffd23f; font-variant-numeric: tabular-nums; }
+body.rm-notice-on { padding-bottom: calc(var(--rm-notice-h) + var(--rm-notice-lift)); }
+body.rm-notice-on .restaurant-manage { height: calc(100% - 85px - var(--rm-notice-h)); }
+body.rm-notice-on #alert-container { bottom: calc(var(--rm-notice-h) + var(--rm-notice-lift)); }
+body.rm-notice-on .modal { max-height: calc(100% - var(--rm-notice-h) - var(--rm-notice-lift)); }

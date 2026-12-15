@@ -138,7 +138,15 @@ apps/restaurant_management/restaurant_management/report_email.py :: class AutoEm
 apps/restaurant_management/restaurant_management/hooks.py :: override_doctype_class["Auto Email Report"] = "restaurant_management.report_email.AutoEmailReport"
 
 apps/restaurant_management/restaurant_management/restaurant_management/page/restaurant_manage/restaurant_manage.css :: rm-cart-fills
+apps/restaurant_management/restaurant_management/restaurant_management/page/restaurant_manage/restaurant_manage.css :: rm-menu-above-floor
 apps/restaurant_management/restaurant_management/restaurant_management/page/restaurant_manage/restaurant_manage.css :: rm-cart-selected
 apps/restaurant_management/restaurant_management/public/restaurant/js/order-manage-class.js :: document.getElementById(this.editor_container_name)
 apps/restaurant_management/restaurant_management/restaurant_management/doctype/table_order/table_order.py :: rm_sent_line_stays
 apps/restaurant_management/restaurant_management/public/restaurant/js/order-item-class.js :: rm_sent_line_stays
+
+# --- the payment notice along the bottom of the desk -------------------------
+apps/restaurant_management/restaurant_management/hooks.py :: /assets/restaurant_management/notice/payment-notice.js
+apps/restaurant_management/restaurant_management/hooks.py :: /assets/restaurant_management/notice/payment-notice.css
+apps/restaurant_management/restaurant_management/public/notice/payment-notice.js :: rm-payment-notice
+apps/restaurant_management/restaurant_management/public/notice/payment-notice.css :: rm-payment-notice
+apps/restaurant_management/restaurant_management/public/images/payment-notice.webp :: WEBP
