@@ -151,3 +151,9 @@ apps/restaurant_management/restaurant_management/hooks.py :: /assets/restaurant_
 apps/restaurant_management/restaurant_management/public/notice/payment-notice.js :: rm-payment-notice
 apps/restaurant_management/restaurant_management/public/notice/payment-notice.css :: rm-payment-notice
 apps/restaurant_management/restaurant_management/public/images/payment-notice.webp :: WEBP
+
+# --- the POS suspend (maintenance screen) switch -----------------------------
+apps/restaurant_management/restaurant_management/hooks.py :: /assets/restaurant_management/suspend/pos-suspend.js
+apps/restaurant_management/restaurant_management/hooks.py :: /assets/restaurant_management/suspend/pos-suspend.css
+apps/restaurant_management/restaurant_management/public/suspend/pos-suspend.js :: rm-pos-suspend
+apps/restaurant_management/restaurant_management/public/suspend/pos-suspend.css :: rm-pos-suspend

@@ -197,6 +197,13 @@ COPY restaurant/patches/payment_notice_hook.py /tmp/payment_notice_hook.py
 RUN python3 /tmp/payment_notice_hook.py \
  && python3 -c "import ast; ast.parse(open('apps/restaurant_management/restaurant_management/hooks.py').read())" \
  && node --check apps/restaurant_management/restaurant_management/public/notice/payment-notice.js
+# a maintenance screen over the whole desk, shown while the rm_pos_suspended default is set
+COPY --chown=frappe:frappe restaurant/patches/pos_suspend.js apps/restaurant_management/restaurant_management/public/suspend/pos-suspend.js
+COPY --chown=frappe:frappe restaurant/patches/pos_suspend.css apps/restaurant_management/restaurant_management/public/suspend/pos-suspend.css
+COPY restaurant/patches/pos_suspend_hook.py /tmp/pos_suspend_hook.py
+RUN python3 /tmp/pos_suspend_hook.py \
+ && python3 -c "import ast; ast.parse(open('apps/restaurant_management/restaurant_management/hooks.py').read())" \
+ && node --check apps/restaurant_management/restaurant_management/public/suspend/pos-suspend.js
 # the app's bare app_include_js/css URLs were cached by the CDN across deploys
 COPY restaurant/patches/versioned_includes.py /tmp/versioned_includes.py
 RUN python3 /tmp/versioned_includes.py "$(date -u +%Y%m%d%H%M%S)" \
