@@ -1,0 +1,10 @@
+/* rm-pos-suspend: a white maintenance screen over the whole desk while rm_pos_suspended is set */
+html.rm-suspended, html.rm-suspended body { background: #fff !important; }
+html.rm-suspended body > *:not(.rm-suspend-screen) { display: none !important; }
+.rm-suspend-screen {
+	position: fixed; inset: 0; z-index: 2147483647; background: #fff;
+	display: flex; align-items: center; justify-content: center; text-align: center;
+	font-family: system-ui, -apple-system, "Segoe UI", sans-serif; padding: 24px;
+}
+.rm-suspend-title { font-size: 20px; font-weight: 600; color: #4a4a4a; }
+.rm-suspend-sub { margin-top: 10px; font-size: 14px; color: #9a9a9a; }
