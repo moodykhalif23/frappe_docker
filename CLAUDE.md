@@ -140,10 +140,11 @@ what is shipped and what is deliberately not. Read it before touching anything.
   the shift's user, and `validate_pos_invoices` turns the rest away. The pad bills into the profile's one shift
   under whatever login is at the till, so a bill paid as geff@ on a day cashier@ opened was never banked. It stayed
   a POS Invoice with no Sales Invoice behind it, missing from the closing slip and the ledger, while the till's day
-  summary (which counts by profile) showed it. Etham had 83 such bills, KES 39,375, between 8 Sep and 14 Nov.
+  summary (which counts by profile) showed it. Etham had 83 such bills between 8 Sep and 14 Nov.
   `closing_whole_shift.py` drops both owner checks. The profile and the shift's time window still decide what a
-  closing takes, so bills stranded before the fix stay out and have to be banked by hand
-  (`docs/Etham-Unbanked-Bills-Plan.md`). `close_whole_shift_suite.py` opens as cashier@ and pays as geff@.
+  closing takes, so bills stranded before the fix stay out. `restaurant/bank_stranded_bills.py` banks them in the
+  bench console, one Sales Invoice per day dated that day: `run()` lists, `run(apply=1)` banks, and cancelling a
+  day's POS Invoice Merge Log undoes it. `close_whole_shift_suite.py` opens as cashier@ and pays as geff@.
 - **The Order button trusts a stale server count.** `TableOrder.order()` and the button badge read
   `data.products_not_ordered`, computed by the server when the check was last fetched. On a freshly
   opened pad it is 0 until the next realtime sync, so the button sits disabled and a double-click is
