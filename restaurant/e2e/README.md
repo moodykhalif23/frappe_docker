@@ -53,6 +53,7 @@ whether the page runs.
 | `floor_shot.mjs` | screenshots for a look review on a test site: the floor with a seated party, and the pad filtered to a row of long dish names | browser |
 | `menu_sells_suite.py` | server: a dish added with Maintain Stock on becomes non-stock when it joins the menu; an item with stock history is left alone | server |
 | `close_day_suite.py` | server: closing the day leaves an unpaid check standing and names it — table, guest, amount | server |
+| `close_whole_shift_suite.py` | server: a day opened as cashier@ banks a bill paid as geff@ too — both are listed on the closing and both reach the books. Closes the day and opens it again | server |
 | `stale_marker_suite.py` | server: a customer name on a table with no check and no party is cleared by the next occupancy fetch; a seated table keeps its guest | server |
 | `mpesa_suite.py` | server: an M-Pesa row needs a well-formed, unused code; cash does not; the code lands on the payment row, the receipt and the report | server |
 | `mpesa_split_probe.mjs` | the till's "+ another M-Pesa payment": two amounts, two codes, two payment rows on the invoice; a missing second code is refused | browser |

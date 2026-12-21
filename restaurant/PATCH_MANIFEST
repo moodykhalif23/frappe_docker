@@ -92,6 +92,9 @@ apps/restaurant_management/restaurant_management/house.py :: def refuse_second_c
 apps/restaurant_management/restaurant_management/house.py :: banked = _shift_closing(shift.name)  # rm_closing_once
 apps/restaurant_management/restaurant_management/restaurant_management/page/restaurant_manage/restaurant_manage.js :: rm_closing_once
 
+# --- a closing banks every login's bills, not only the opener's (rm_whole_shift) ---
+apps/erpnext/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py :: rm_whole_shift
+
 # --- kitchen stock: the kitchen's daily sheet, kept by the system (rm_kitchen_stock) ---
 apps/restaurant_management/restaurant_management/inventory.py :: def consume_invoice
 apps/restaurant_management/restaurant_management/inventory.py :: def ensure_kitchen_stock

@@ -136,6 +136,14 @@ what is shipped and what is deliberately not. Read it before touching anything.
   till only ever saw the *masking* `Could not find Reference Name: POS-CLO-…`. The waiter
   controller now refuses the delete (`waiter_not_deletable.py`) and `close_day` restores a
   missing waiter (inactive) before it banks.
+- **A closing banked only the opener's bills.** erpnext's `build_invoice_query` takes the bills whose `owner` is
+  the shift's user, and `validate_pos_invoices` turns the rest away. The pad bills into the profile's one shift
+  under whatever login is at the till, so a bill paid as geff@ on a day cashier@ opened was never banked. It stayed
+  a POS Invoice with no Sales Invoice behind it, missing from the closing slip and the ledger, while the till's day
+  summary (which counts by profile) showed it. Etham had 83 such bills, KES 39,375, between 8 Sep and 14 Nov.
+  `closing_whole_shift.py` drops both owner checks. The profile and the shift's time window still decide what a
+  closing takes, so bills stranded before the fix stay out and have to be banked by hand
+  (`docs/Etham-Unbanked-Bills-Plan.md`). `close_whole_shift_suite.py` opens as cashier@ and pays as geff@.
 - **The Order button trusts a stale server count.** `TableOrder.order()` and the button badge read
   `data.products_not_ordered`, computed by the server when the check was last fetched. On a freshly
   opened pad it is 0 until the next realtime sync, so the button sits disabled and a double-click is
@@ -295,6 +303,10 @@ what is shipped and what is deliberately not. Read it before touching anything.
   in `vw`. On the till it sits on the 25px footer, and it lifts the floor and shortens every `.modal` by its own
   height. `notice_probe.mjs` checks the layout, checks the countdown only when it is on, and skips while the notice
   is off.
+  The same default switches the *Etham payment reminder*, a Notification made on live on 19 Dec 2026 and not in this
+  repo. It is a separate email sent at each close, after the daily report and to the same recipient, and its condition
+  is `frappe.db.get_default("rm_payment_due")`. Clearing the default takes down the banner and stops the email.
+  Notifications render inside the closing's submit, so a template error there stops the day from closing.
 - **The till's top edge**: the floor is a fixed layer at z-index 200, pinned by upstream 60px down. The v16 page head
   is 48px plus a border, so a blank strip sat above the room tabs, and the head's "⋯" menu opened under the floor,
   where a tap on "Release a table" hit a room tab. `seats.css` starts the floor at the head's bottom and lifts the

@@ -569,6 +569,11 @@ RUN python3 /tmp/closing_once.py \
  && grep -q 'restaurant_management.house.refuse_second_closing' apps/restaurant_management/restaurant_management/hooks.py \
  && grep -q rm_closing_once apps/restaurant_management/restaurant_management/restaurant_management/page/restaurant_manage/restaurant_manage.js
 
+# rm_whole_shift: the closing banks every bill rung into the shift, not only the opener's
+COPY restaurant/patches/closing_whole_shift.py /tmp/closing_whole_shift.py
+RUN python3 /tmp/closing_whole_shift.py \
+ && python3 -c "import ast; ast.parse(open('apps/erpnext/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py').read())"
+
 # rm_kitchen_stock: the kitchen's own paper sheet (Opening, Add, Sold, Staff, Discard,
 # Closing) kept by the system, in portions. A paid bill issues its portions in the
 # background just after it commits; purchases are recorded at the till and come off

@@ -60,6 +60,7 @@ server_suite "stock: sale -> recipe -> issue" stock_test.py
 server_suite "M-Pesa by code" mpesa_suite.py
 server_suite "stale guest markers" stale_marker_suite.py
 server_suite "close day names what stays open" close_day_suite.py
+server_suite "a closing banks every login's bills" close_whole_shift_suite.py
 server_suite "a menu dish sells without stock" menu_sells_suite.py
 server_suite "the waiter day book agrees with the summary" waiter_day_book_suite.py
 server_suite "a bill says how it was paid" payment_modes_suite.py
